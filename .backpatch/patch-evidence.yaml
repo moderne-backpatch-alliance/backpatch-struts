@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 2.5.33.1-backpatch-00001
+baseline: v2.5.33+backpatch.baseline
+fixes:
+  - cve: CVE-2024-53677
+    upstream_fix_url: https://github.com/apache/struts/commit/d2d01dfe93add786a65b3fd5b13cacaa7be0d99b
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2024-53677
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-struts/commit/80babf9
+    basis: adapted
+    artifacts:
+      - org.apache.struts:struts2-core
+    note: New in this release; ported onto 2.5.33; fixed at 2.5.33.1-backpatch-00001 (backpatch-struts@80babf9).
+tests:
+  commit: 80babf9c85423bd683d1c31805c7048490229918
+  command: mvn -B -T1 -pl core -am -Dmaven.javadoc.skip=true -Dossindex.skip=true -Dmaven.test.failure.ignore=true clean test
+  runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
+  report: struts2-core-2.5.33.1-backpatch-00001-tests.zip
+  report_sha256: 06c554c321868a5245a2285abb7b92c633387c08fe1828d6659235f1e2a6aa6c
+  result: pass
+  note: 1900 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 8 (Central's 2.5.33 jar names Build-Jdk-Spec 1.8, class files major 51).
