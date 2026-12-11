@@ -151,6 +151,18 @@ public class JakartaMultiPartRequestTest extends StrutsInternalTestCase {
         assertEquals(0, tempDir.listFiles().length);
     }
 
+    public void testItemsAfterAFailingFieldAreCleanedUp() throws Exception {
+        multiPartRequest.parse(request("no-such-charset", formField("field", "value"), filePart("file", "file.txt", "file content")),
+                tempDir.getAbsolutePath());
+
+        assertEquals(1, tempDir.listFiles().length);
+        assertEquals(1, multiPartRequest.getErrors().size());
+
+        multiPartRequest.cleanUp();
+
+        assertEquals(0, tempDir.listFiles().length);
+    }
+
     private MockHttpServletRequest request(String encoding, String... parts) {
         StringBuilder content = new StringBuilder();
         for (String part : parts) {
@@ -164,6 +176,10 @@ public class JakartaMultiPartRequestTest extends StrutsInternalTestCase {
         request.setCharacterEncoding(encoding);
         request.setContent(content.toString().getBytes(StandardCharsets.US_ASCII));
         return request;
+    }
+
+    private String formField(String name, String value) {
+        return "Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n" + value;
     }
 
     private String filePart(String name, String fileName, String content) {
