@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.5.33.1-backpatch-00002
+release: 2.5.33.1-backpatch-00003
 baseline: v2.5.33+backpatch.baseline
 fixes:
   - cve: CVE-2024-53677
@@ -18,7 +18,7 @@ fixes:
     basis: adapted
     artifacts:
       - org.apache.struts:struts2-core
-    note: New in this release; ported onto 2.5.33; fixed at 2.5.33.1-backpatch-00002 (backpatch-struts@699c845..76238a5).
+    note: Carried from 2.5.33.1-backpatch-00002; ported onto 2.5.33; fixed at 2.5.33.1-backpatch-00002 (backpatch-struts@699c845..76238a5).
   - cve: CVE-2025-66675
     upstream_fix_url: https://github.com/apache/struts/commit/831568929cfba700f790f6ebe6e335f9f33fb468
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2025-66675
@@ -26,12 +26,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.apache.struts:struts2-core
-    note: New in this release; ported onto 2.5.33; fixed at 2.5.33.1-backpatch-00002 (backpatch-struts@699c845..76238a5).
+    note: Carried from 2.5.33.1-backpatch-00002; ported onto 2.5.33; fixed at 2.5.33.1-backpatch-00002 (backpatch-struts@699c845..76238a5).
+  - cve: CVE-2025-68493
+    upstream_fix_url: https://github.com/apache/struts/commit/6658c6360e771a793ab261e5b4d3ed9dfb6720d3
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2025-68493
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-struts/commit/e674b81
+    basis: adapted
+    artifacts:
+      - org.apache.struts:struts2-core
+    note: New in this release; ported onto 2.5.33; fixed at 2.5.33.1-backpatch-00003 (backpatch-struts@e674b81).
 tests:
-  commit: 76238a5f346d96f46964e77bbf6e52d01fe78dcc
+  commit: e674b815b2abb7522c73775edd270c97e6c994aa
   command: mvn -B -T1 -pl core -am -Dmaven.javadoc.skip=true -Dossindex.skip=true -Dmaven.test.failure.ignore=true clean test
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: struts2-core-2.5.33.1-backpatch-00002-tests.zip
-  report_sha256: c4ef514ba7e0d98551a6200ce66c1fd949c4e1edfafe7c09eec946a190cccd66
+  report: struts2-core-2.5.33.1-backpatch-00003-tests.zip
+  report_sha256: fa86a86b7f71491297543b074a127fbab406b4deb0ae8a4477ea8e04777b0142
   result: pass
-  note: 1904 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 8 (Central's 2.5.33 jar names Build-Jdk-Spec 1.8, class files major 51).
+  note: 1906 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 8 (Central's 2.5.33 jar names Build-Jdk-Spec 1.8, class files major 51).
