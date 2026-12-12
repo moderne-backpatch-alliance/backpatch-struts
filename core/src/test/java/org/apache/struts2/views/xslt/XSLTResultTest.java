@@ -23,6 +23,7 @@ import com.opensymphony.xwork2.ActionContext;
 import com.opensymphony.xwork2.mock.MockActionInvocation;
 import com.opensymphony.xwork2.util.ClassLoaderUtil;
 import com.opensymphony.xwork2.util.ValueStack;
+import org.apache.commons.io.FileUtils;
 import org.apache.struts2.ServletActionContext;
 import org.apache.struts2.StrutsInternalTestCase;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -33,6 +34,9 @@ import javax.xml.transform.Source;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.URIResolver;
 import javax.xml.transform.stream.StreamSource;
+import java.io.File;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -239,6 +243,41 @@ public class XSLTResultTest extends StrutsInternalTestCase {
         String actual = response.getCharacterEncoding();
 
         assertEquals(actual, "ISO-8859-1");
+    }
+
+    public void testStylesheetWithExternalDtdIsRefused() throws Exception {
+        File dtd = File.createTempFile("XSLTResultTest", ".dtd");
+        final File withDtd = File.createTempFile("XSLTResultTest", ".xsl");
+        final File withoutDtd = File.createTempFile("XSLTResultTest", ".xsl");
+        dtd.deleteOnExit();
+        withDtd.deleteOnExit();
+        withoutDtd.deleteOnExit();
+        String stylesheet = "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"/>";
+        FileUtils.writeStringToFile(dtd, "<!-- empty -->");
+        FileUtils.writeStringToFile(withDtd, "<!DOCTYPE xsl:stylesheet SYSTEM \"" + dtd.toURI() + "\">" + stylesheet);
+        FileUtils.writeStringToFile(withoutDtd, stylesheet);
+        ActionContext.getContext().put(ServletActionContext.SERVLET_CONTEXT, new MockServletContext() {
+            public URL getResource(String path) throws MalformedURLException {
+                return (path.equals(withDtd.getName()) ? withDtd : withoutDtd).toURI().toURL();
+            }
+        });
+        result.setParse(false);
+
+        result.setStylesheetLocation(withoutDtd.getName());
+        result.execute(mai);
+
+        result.setStylesheetLocation(withDtd.getName());
+        try {
+            result.execute(mai);
+            fail("Should have refused the external DTD");
+        } catch (Exception e) {
+            // JDK 8's XSLTC reports the accessExternalDTD refusal on stderr and hands the listener only this
+            StringBuilder messages = new StringBuilder();
+            for (Throwable t = e; t != null; t = t.getCause()) {
+                messages.append(t.getMessage()).append('\n');
+            }
+            assertTrue(messages.toString(), messages.toString().contains("Could not compile stylesheet"));
+        }
     }
 
     protected void setUp() throws Exception {

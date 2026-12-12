@@ -32,6 +32,7 @@ import org.apache.struts2.StrutsConstants;
 import org.apache.struts2.StrutsException;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.xml.XMLConstants;
 import javax.xml.transform.*;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
@@ -171,7 +172,8 @@ public class XSLTResult implements Result {
                 templates = getTemplates(location);
                 transformer = templates.newTransformer();
             } else {
-                transformer = TransformerFactory.newInstance().newTransformer();
+                TransformerFactory factory = createTransformerFactory();
+                transformer = factory.newTransformer();
             }
 
             transformer.setURIResolver(getURIResolver());
@@ -211,6 +213,14 @@ public class XSLTResult implements Result {
             LOG.error("Unable to render XSLT Template, '{}'", location, e);
             throw e;
         }
+    }
+
+    protected TransformerFactory createTransformerFactory() {
+        TransformerFactory factory = TransformerFactory.newInstance();
+        LOG.debug("Disables parsing external entities");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+        return factory;
     }
 
     protected ErrorListener buildErrorListener() {
@@ -266,7 +276,7 @@ public class XSLTResult implements Result {
 
                 LOG.debug("Preparing XSLT stylesheet templates: {}", path);
 
-                TransformerFactory factory = TransformerFactory.newInstance();
+                TransformerFactory factory = createTransformerFactory();
                 factory.setURIResolver(getURIResolver());
                 factory.setErrorListener(buildErrorListener());
                 templates = factory.newTemplates(new StreamSource(resource.openStream()));
