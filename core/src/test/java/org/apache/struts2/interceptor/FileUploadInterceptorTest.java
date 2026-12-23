@@ -310,6 +310,46 @@ public class FileUploadInterceptorTest extends StrutsInternalTestCase {
         assertNotNull("deleteme.txt", fileRealFilenames[0]);
     }
 
+    public void testExpressionsNamingFileParametersAreRemoved() throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest();
+        req.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        req.setMethod("post");
+        req.addHeader("Content-type", "multipart/form-data; boundary=---1234");
+
+        String content = ("-----1234\r\n" +
+                "Content-Disposition: form-data; name=\"file\"; filename=\"deleteme.txt\"\r\n" +
+                "Content-Type: text/html\r\n" +
+                "\r\n" +
+                "Unit test of FileUploadInterceptor" +
+                "\r\n" +
+                "-----1234--\r\n");
+        req.setContent(content.getBytes(StandardCharsets.US_ASCII));
+
+        MyFileupAction action = new MyFileupAction();
+
+        MockActionInvocation mai = new MockActionInvocation();
+        mai.setAction(action);
+        mai.setResultCode("success");
+        mai.setInvocationContext(ActionContext.getContext());
+        Map<String, Object> param = new HashMap<>();
+        param.put("top.fileFileName", "from a form field");
+        param.put("Top.filecontenttype", "from a form field");
+        param.put("other", "kept");
+        ActionContext.getContext().withParameters(HttpParameters.create(param).build());
+        ActionContext.getContext().put(ServletActionContext.HTTP_REQUEST, createMultipartRequestMaxSize(req, 2000));
+
+        interceptor.intercept(mai);
+
+        assertFalse(action.hasErrors());
+
+        HttpParameters parameters = mai.getInvocationContext().getParameters();
+        assertEquals(4, parameters.keySet().size());
+        assertEquals("kept", parameters.get("other").getValue());
+        assertEquals("deleteme.txt", parameters.get("fileFileName").getMultipleValues()[0]);
+        assertEquals("text/html", parameters.get("fileContentType").getMultipleValues()[0]);
+        assertNotNull(parameters.get("file").getObject());
+    }
+
     /**
      * tests whether with multiple files sent with the same name, the ones with forbiddenTypes (see
      * FileUploadInterceptor.setAllowedTypes(...) ) are sorted out.

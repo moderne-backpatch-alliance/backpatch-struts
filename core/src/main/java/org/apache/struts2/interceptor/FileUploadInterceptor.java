@@ -26,6 +26,7 @@ import com.opensymphony.xwork2.interceptor.ValidationAware;
 import com.opensymphony.xwork2.util.TextParseUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.struts2.dispatcher.HttpParameters;
 import org.apache.struts2.dispatcher.LocalizedMessage;
 import org.apache.struts2.dispatcher.Parameter;
 import org.apache.struts2.dispatcher.multipart.MultiPartRequestWrapper;
@@ -301,7 +302,10 @@ public class FileUploadInterceptor extends AbstractInterceptor {
                             newParams.put(inputName, new Parameter.File(inputName, acceptedFiles.toArray(new UploadedFile[acceptedFiles.size()])));
                             newParams.put(contentTypeName, new Parameter.File(contentTypeName, acceptedContentTypes.toArray(new String[acceptedContentTypes.size()])));
                             newParams.put(fileNameName, new Parameter.File(fileNameName, acceptedFileNames.toArray(new String[acceptedFileNames.size()])));
-                            ac.getParameters().appendAll(newParams);
+                            HttpParameters params = ac.getParameters();
+                            params.remove(namesContaining(params, contentTypeName));
+                            params.remove(namesContaining(params, fileNameName));
+                            params.appendAll(newParams);
                         }
                     }
                 } else {
@@ -426,6 +430,26 @@ public class FileUploadInterceptor extends AbstractInterceptor {
     private boolean matchesWildcard(String pattern, String text) {
         Object o = matcher.compilePattern(pattern);
         return matcher.match(new HashMap<String, String>(), text, o);
+    }
+
+    /**
+     * Finds existing parameters that contain the given name (case-insensitive), to be removed before adding the parameter.
+     * For example, malicious parameters "uploadFileName" (CVE-2023-50164) or "top.uploadFileName" (CVE-2024-53677)
+     * would be removed before adding the legitimate parameter "UploadFileName".
+     *
+     * @param params - parameters to search.
+     * @param key    - parameter name (compared with existing ones).
+     * @return names of the existing parameters to remove.
+     */
+    private Set<String> namesContaining(HttpParameters params, String key) {
+        // A check for case-insensitive equality does not catch all OGNL expressions, cf. CVE-2024-53677.
+        Set<String> names = new HashSet<>();
+        for (String name : params.keySet()) {
+            if (name.toLowerCase().contains(key.toLowerCase())) {
+                names.add(name);
+            }
+        }
+        return names;
     }
 
     private boolean isNonEmpty(Object[] objArray) {
