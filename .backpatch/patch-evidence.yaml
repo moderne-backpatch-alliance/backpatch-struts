@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 6.3.0.2.1-backpatch-00001
+baseline: v6.3.0.2+backpatch.baseline
+fixes:
+  - cve: CVE-2024-53677
+    upstream_fix_url: https://github.com/apache/struts/commit/d2d01dfe93add786a65b3fd5b13cacaa7be0d99b
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2024-53677
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-struts/commit/1f193a3
+    basis: adapted
+    artifacts:
+      - org.apache.struts:struts2-core
+    note: New in this release; ported onto 6.3.0.2; fixed at 6.3.0.2.1-backpatch-00001 (backpatch-struts@1f193a3).
+tests:
+  commit: 1f193a31c1f1f99bbdf78aba639cb2f8ef7ecdc3
+  command: mvn -B -T1 -pl core -am -Dmaven.javadoc.skip=true -Dossindex.skip=true -Dmaven.test.failure.ignore=true clean test
+  runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
+  report: struts2-core-6.3.0.2.1-backpatch-00001-tests.zip
+  report_sha256: ae506ee8d90c1c78137c3b7a22b9d38837cd4b8861ddc70e850a8df0b3e85f98
+  result: pass
+  note: 2489 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. 1 of 16 of CVE-2024-53677's tests fail without the fix and pass with it (FileUploadInterceptorTest#testExpressionsNamingFileParametersAreRemoved). Built and tested on Zulu 8 (Central's 6.3.0.2 jar names Build-Jdk-Spec 1.8, class files major 52).
